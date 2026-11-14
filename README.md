@@ -1,0 +1,55 @@
+# Elio's Space Letters
+
+An endless 3D Scrabble board in space. Press a letter and a word drops in,
+tile by tile, and is read out loud. Tap any tile and a new word grows through it.
+
+## Play
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Then open the address it prints (http://localhost:5173).
+
+- **Letter bar or keyboard**: adds the next word starting with that letter (E is ELIO first, M is MERCURY then MARS).
+- **Tap a tile**: a new word grows through that tile, like adding to a Scrabble board.
+- **Tap the word at the top** (or press space): hear it again.
+- **Flag button**: switch between English and Dutch at any time. Words already on the board stay.
+- **Drag** to move around, **scroll or pinch** to zoom, 🧹 for a fresh board.
+
+## How it is made
+
+- `src/main.js` draws everything with three.js on WebGPU (it falls back to WebGL 2 by itself).
+  All tiles share one shader material; each tile's colour, glow and letter are per-tile values.
+- `src/board.js` is the crossword logic: where a word may go so the board stays a valid Scrabble board.
+- `src/words.js` holds the English and Dutch word lists. The order in each line is the order the words come out.
+- `src/audio.js` plays the chimes and the voice.
+
+## The voice
+
+Each word is a short clip in `public/voice/<lang>/`, made ahead of time with neural
+speech models that run on this computer (no account or key needed):
+
+- English: [Kokoro](https://www.npmjs.com/package/kokoro-js), voice `af_heart`
+- Dutch: [Chatterbox Multilingual](https://github.com/resemble-ai/chatterbox), a large model (about 3 GB)
+
+After changing `src/words.js`, make the clips again (needs `ffmpeg`):
+
+```bash
+node scripts/make-voice.mjs en
+```
+
+```bash
+CHATTERBOX_PYTHON=/path/to/python3.11 node scripts/make-voice.mjs nl
+```
+
+For Dutch, first `pip install chatterbox-tts "setuptools<81"` into a Python 3.11 environment.
+Dutch takes about half an hour; the top of `scripts/make-voice.mjs` shows how to use the
+smaller, quicker Piper voice instead.
+A word with no clip is read by the browser's built in voice instead.
+`node scripts/check-voice.mjs en public/voice/en` runs the clips through a speech
+recogniser as a rough check that each word is clear.
