@@ -5,6 +5,7 @@ usage: chatterbox_say.py LANG OUTDIR [REFERENCE.wav] < lines of NAME<TAB>TEXT
 Big speech models sometimes ramble or add noises on one-word inputs, so each
 word is tried a few times and the take whose length best suits the word is kept.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -19,7 +20,8 @@ outdir.mkdir(parents=True, exist_ok=True)
 device = "mps" if torch.backends.mps.is_available() else "cpu"
 model = ChatterboxMultilingualTTS.from_pretrained(device=device)
 SR = model.sr
-TRIES = 4
+TRIES = int(os.environ.get("CHATTERBOX_TRIES", "4"))
+FIRST_SEED = int(os.environ.get("CHATTERBOX_SEED", "0"))  # change to get different takes of a word
 
 
 def spoken_part(x):
@@ -48,7 +50,7 @@ for line in sys.stdin:
     letters = sum(c.isalpha() for c in text)
     ideal = 0.22 + 0.065 * letters  # roughly how long this voice takes for a word this size
     best = None
-    for seed in range(TRIES):
+    for seed in range(FIRST_SEED, FIRST_SEED + TRIES):
         torch.manual_seed(seed)
         # cfg_weight 0 stops the (English) built-in voice sample from colouring the accent
         wav = model.generate(text, language_id=lang, audio_prompt_path=reference, cfg_weight=0.0 if reference is None else 0.5, exaggeration=0.5, temperature=0.7)
