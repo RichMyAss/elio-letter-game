@@ -19,7 +19,9 @@ body {
   color: var(--ink);
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
   touch-action: none;
+  overscroll-behavior: none;
 }
 
 #scene {
@@ -50,7 +52,7 @@ button {
   max-width: calc(100vw - 420px);
   min-height: 1.5em;
   padding: 0.08em 0.5em 0.12em;
-  font-size: clamp(34px, 8vw, 84px);
+  font-size: clamp(28px, min(8vw, 10vh), 84px);
   font-weight: 700;
   letter-spacing: 0.06em;
   line-height: 1.15;
@@ -160,23 +162,30 @@ button {
 
 /* The letter rack along the bottom */
 #keys {
+  --cols: 13; /* letters per row */
+  --gap: clamp(4px, 0.8vw, 10px);
+  --side: clamp(8px, 1.6vw, 18px);
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  display: grid;
-  grid-template-columns: repeat(13, minmax(0, 1fr));
-  gap: clamp(4px, 0.8vw, 10px);
-  max-width: 1100px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap);
+  container-type: inline-size;
+  /* the vh limit keeps the keys from eating a short screen, like a phone on its side */
+  max-width: min(1100px, calc(var(--cols) * 14.5vh));
   margin: 0 auto;
-  padding: 10px clamp(8px, 1.6vw, 18px) max(12px, env(safe-area-inset-bottom));
+  padding: 10px max(var(--side), env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(var(--side), env(safe-area-inset-left));
 }
 #keys button {
   --h: 200;
+  flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols) - 0.1px);
   aspect-ratio: 1;
   min-width: 0;
   padding: 0;
-  font-size: clamp(18px, 4.2vw, 40px);
+  font-size: clamp(16px, calc(55cqw / var(--cols)), 40px);
   font-weight: 700;
   line-height: 1;
   color: #fff;
@@ -187,11 +196,14 @@ button {
   text-shadow: 0 0 10px #fff, 0 2px 3px hsl(var(--h) 100% 15% / 0.7);
   transition: transform 0.18s cubic-bezier(0.3, 1.8, 0.5, 1), box-shadow 0.18s, filter 0.18s;
 }
-#keys button:hover {
-  transform: translateY(-14%) scale(1.12);
-  filter: brightness(1.2);
-  box-shadow: 0 0 30px hsl(var(--h) 100% 65% / 0.95), inset 0 -5px 10px hsl(var(--h) 100% 12% / 0.5), inset 0 3px 6px hsl(0 0% 100% / 0.45);
-  z-index: 1;
+/* Only where there is a real pointer: on touch screens a hover would stick after a tap. */
+@media (hover: hover) {
+  #keys button:hover {
+    transform: translateY(-14%) scale(1.12);
+    filter: brightness(1.2);
+    box-shadow: 0 0 30px hsl(var(--h) 100% 65% / 0.95), inset 0 -5px 10px hsl(var(--h) 100% 12% / 0.5), inset 0 3px 6px hsl(0 0% 100% / 0.45);
+    z-index: 1;
+  }
 }
 #keys button:active,
 #keys button.down {
@@ -216,14 +228,15 @@ button {
   display: none;
 }
 
-@media (max-width: 900px) {
+/* Narrower screens: the word moves under the buttons so it can use the full width. */
+@media (max-width: 900px) and (min-height: 501px) {
   #banner {
     max-width: calc(100vw - 24px);
     top: calc(max(14px, env(safe-area-inset-top)) + 64px);
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 560px), (max-height: 500px) {
   #badge {
     display: none;
   }
@@ -232,8 +245,32 @@ button {
     height: 44px;
     font-size: 20px;
   }
+}
+
+@media (max-width: 560px) and (min-height: 501px) {
   #banner {
-    max-width: calc(100vw - 24px);
     top: calc(max(14px, env(safe-area-inset-top)) + 54px);
+  }
+}
+
+/* A phone held upright: four rows of big keys instead of two rows of tiny ones. */
+@media (max-width: 600px) and (orientation: portrait) {
+  #keys {
+    --cols: 7;
+    --gap: 7px;
+  }
+}
+
+/* A phone on its side: very little height, so keep the word small and beside the buttons. */
+@media (max-height: 500px) {
+  #banner {
+    max-width: calc(100vw - 380px);
+    font-size: clamp(20px, 8vh, 40px);
+  }
+  #tools {
+    gap: 8px;
+  }
+  #hint {
+    font-size: 18px;
   }
 }

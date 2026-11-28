@@ -51,7 +51,8 @@ const canvas = $('scene');
 // ---------------------------------------------------------------- renderer
 
 const renderer = new THREE.WebGPURenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+let sharpness = Math.min(window.devicePixelRatio, 2); // lowered by itself on a device that cannot keep up
+renderer.setPixelRatio(sharpness);
 renderer.toneMapping = THREE.NeutralToneMapping;
 await renderer.init();
 $('badge').textContent = renderer.backend.isWebGPUBackend ? 'WEBGPU' : 'WEBGL 2';
@@ -89,12 +90,18 @@ const goal = { x: 2, z: 0, view: 9 }; // where it is gliding to
 // A window that is still hidden reports a size of 0, so never divide by it.
 const aspectNow = () => window.innerWidth / window.innerHeight || 1;
 
+// How many pixels the word banner (top) and the letter keys (bottom) cover.
+const covered = { top: 0, bottom: 0 };
+
 function placeCamera() {
   const aspect = aspectNow();
+  // Look slightly off centre so the board sits in the middle of the part of
+  // the screen that is not covered, which matters most on a phone.
+  const shift = ((covered.bottom - covered.top) / 2) * (look.view / Math.max(1, window.innerHeight));
   camera.left = (-look.view * aspect) / 2;
   camera.right = (look.view * aspect) / 2;
-  camera.top = look.view / 2;
-  camera.bottom = -look.view / 2;
+  camera.top = look.view / 2 - shift;
+  camera.bottom = -look.view / 2 - shift;
   camera.updateProjectionMatrix();
   camera.position.set(look.x, 0, look.z).addScaledVector(CAM_DIR, 80);
   camera.lookAt(look.x, 0, look.z);
@@ -102,7 +109,9 @@ function placeCamera() {
 
 function resize() {
   renderer.setSize(Math.max(1, window.innerWidth), Math.max(1, window.innerHeight), false);
-  document.documentElement.style.setProperty('--keys-h', $('keys').offsetHeight + 'px');
+  covered.bottom = $('keys').offsetHeight;
+  covered.top = $('banner').offsetTop + $('banner').offsetHeight;
+  document.documentElement.style.setProperty('--keys-h', covered.bottom + 'px');
   placeCamera();
 }
 window.addEventListener('resize', resize);
@@ -120,7 +129,8 @@ function frameWord(placed) {
   const aspect = aspectNow();
   goal.x = cx;
   goal.z = cz;
-  goal.view = THREE.MathUtils.clamp(Math.max((2 * halfH + 3.8) / 0.56, (2 * halfW + 3) / (aspect * 0.9)), 8.5, 28);
+  const open = THREE.MathUtils.clamp(1 - (covered.top + covered.bottom) / Math.max(1, window.innerHeight), 0.35, 0.7);
+  goal.view = THREE.MathUtils.clamp(Math.max((2 * halfH + 2.4) / open, (2 * halfW + 2.4) / (aspect * 0.94)), 8.5, 30);
 }
 
 // ------------------------------------------------------------------- stars
@@ -536,11 +546,30 @@ const pipeline = new THREE.RenderPipeline(renderer);
 const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
 let before = performance.now();
 
+let framesSeen = 0;
+let framesSlow = 0;
+
 function frame() {
   const now = performance.now();
-  advance(Math.min(0.05, (now - before) / 1000));
+  const took = now - before;
+  advance(Math.min(0.05, took / 1000));
   before = now;
   pipeline.render();
+
+  // If most frames are slow (under about 40 a second) draw fewer pixels.
+  // Long gaps are the tab being in the background, not a slow device.
+  if (took < 250) {
+    framesSeen++;
+    if (took > 25) framesSlow++;
+    if (framesSeen >= 90) {
+      if (framesSlow > 54 && sharpness > 1) {
+        sharpness = Math.max(1, sharpness - 0.5);
+        renderer.setPixelRatio(sharpness);
+        resize();
+      }
+      framesSeen = framesSlow = 0;
+    }
+  }
 }
 
 /** Move the whole game forward by dt seconds. */

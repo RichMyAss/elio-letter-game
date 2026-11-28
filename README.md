@@ -3,7 +3,10 @@
 An endless 3D Scrabble board in space. Press a letter and a word drops in,
 tile by tile, and is read out loud. Tap any tile and a new word grows through it.
 
-## Play
+Play it online: https://richmyass.github.io/elio-letter-game/ (works on phones too).
+Every push to `main` is built and published there by `.github/workflows/deploy.yml`.
+
+## Play on this computer
 
 ```bash
 npm install
