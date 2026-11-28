@@ -36,7 +36,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 import { Board } from './board.js';
-import { BY_FIRST, LANGS, LETTERS, THEMES } from './words.js';
+import { LANGS, LETTERS, THEMES } from './words.js';
 import { chime, pop, preload, setMuted, speak, unlock } from './audio.js';
 import { makePlanet } from './planets.js';
 
@@ -329,9 +329,14 @@ function sayWord() {
 
 // ---------------------------------------------------------------- the game
 
-/** Animate a word that the board has just placed: drop, chime, read aloud. */
-function play(placed, quiet = false) {
+/**
+ * Animate a word that the board has just placed: drop, chime, read aloud.
+ * `letter` is the key that was pressed. Where the word only has that letter
+ * inside it (X gives FOX), that letter is shown off so it is clear why.
+ */
+function play(placed, quiet = false, letter = '') {
   const { word, cells } = placed;
+  const shown = letter && word.text[0] !== letter ? word.text.indexOf(letter) : -1;
   const tint = word.planet ? word.planet.tint : PALETTE[wordCount++ % PALETTE.length];
   const step = THREE.MathUtils.clamp(0.9 / cells.length, 0.085, 0.14);
   const fresh = new Set(placed.fresh);
@@ -351,6 +356,7 @@ function play(placed, quiet = false) {
       if (!isNew) tile.vy += 4;
       if (!quiet) chime(i);
       $('word').children[i]?.classList.add('on');
+      if (i === shown) $('word').children[i]?.classList.add('key');
     });
   });
 
@@ -359,6 +365,11 @@ function play(placed, quiet = false) {
     if (current !== word) return; // a newer word has taken over
     dimUntil = T + 2.6;
     for (const tile of wordTiles) tile.hiUntil = dimUntil;
+    const star = tiles.get(cells[shown]);
+    if (star) {
+      star.vy -= 7;
+      star.pulse = 1.6;
+    }
     const mid = cells[Math.floor(cells.length / 2)];
     waves.push({ x: mid.x, z: mid.y, t0: T, power: 0.22 });
     if (!quiet) sayWord();
@@ -397,7 +408,7 @@ function pressLetter(letter) {
   key.classList.add('down');
   setTimeout(() => key.classList.remove('down'), 160);
   const placed = board.addLetter(letter);
-  if (placed) play(placed);
+  if (placed) play(placed, false, letter);
 }
 
 function tapTile(tile) {
@@ -488,10 +499,6 @@ function showTheme() {
     card.querySelector('.name').textContent = t.title[lang].say;
     card.querySelector('.other').textContent = t.title[other].say;
     card.classList.toggle('now', t === theme);
-  }
-  // Dim the letters this topic has no word for (they still give a word from another topic).
-  for (const letter of LETTERS) {
-    keyButtons[letter].classList.toggle('off', !(BY_FIRST[lang][letter] || []).some((w) => board.onTopic(w)));
   }
 }
 

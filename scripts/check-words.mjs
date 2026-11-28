@@ -1,6 +1,6 @@
 // Checks the word lists and the board logic. Run with: node scripts/check-words.mjs
 import { Board } from '../src/board.js';
-import { BY_FIRST, LETTERS, THEMES, WORDS } from '../src/words.js';
+import { LETTERS, THEMES, WORDS } from '../src/words.js';
 
 const problems = [];
 for (const lang of ['en', 'nl']) {
@@ -8,13 +8,20 @@ for (const lang of ['en', 'nl']) {
     if (!/^[A-Z]{2,12}$/.test(w.text)) problems.push(`${lang} ${w.text}: letters A-Z only, 2 to 12 long`);
     if (!w.other || w.other.other !== w) problems.push(`${lang} ${w.text}: no partner in the other language`);
   }
-  for (const l of LETTERS) if (!BY_FIRST[lang][l]?.length) problems.push(`${lang}: no word at all starts with ${l}`);
 }
+// Every topic must have every letter in both languages: at the start of a word
+// where it can, and inside a word where nothing in the topic starts with it.
 for (const t of THEMES) {
   for (const lang of ['en', 'nl']) {
     const own = WORDS[lang].filter((w) => w.rank[t.id] !== undefined);
-    const letters = new Set(own.map((w) => w.text[0]));
-    console.log(`${t.emoji} ${t.title[lang].text.padEnd(11)} ${lang}  ${String(own.length).padStart(2)} words, ${letters.size} letters; none for ${LETTERS.filter((l) => !letters.has(l)).join('')}`);
+    const inside = LETTERS.filter((l) => !own.some((w) => w.text[0] === l));
+    for (const l of inside) if (!own.some((w) => w.text.includes(l))) problems.push(`${t.id} ${lang}: no word has the letter ${l}`);
+    for (const w of WORDS[lang]) if (!Object.keys(w.rank).length) problems.push(`${lang} ${w.text}: in no topic`);
+    const b = new Board();
+    b.lang = lang;
+    b.theme = t.id;
+    const gives = inside.map((l) => `${l}:${b.addLetter(l).word.text}`).join(' ');
+    console.log(`${t.emoji} ${t.title[lang].text.padEnd(11)} ${lang}  ${String(own.length).padStart(2)} words; inside a word: ${gives || 'none'}`);
   }
 }
 console.log(`total: ${WORDS.en.length} English, ${WORDS.nl.length} Dutch`);
@@ -42,6 +49,7 @@ for (let n = 0; n < 3000; n++) {
     moves++;
     if (placed.word.lang !== b.lang) problems.push(`move ${n}: wrong language`);
     if (b.onTopic(placed.word)) onTopic++;
+    else problems.push(`move ${n}: ${placed.word.text} is not in the topic ${b.theme}`);
   }
 }
 for (const c of b.cells.values()) {

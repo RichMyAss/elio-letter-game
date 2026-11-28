@@ -89,13 +89,26 @@ export class Board {
   }
 
   /**
+   * The words a letter may give. They never leave the topic: its words that
+   * start with the letter (`BY_FIRST`) or, for a tapped tile, have it anywhere
+   * (`BY_LETTER`). A topic with no word starting with the letter gives one that
+   * has the letter in it, so X in Animals is FOX.
+   */
+  choices(letter, index) {
+    const all = index[this.lang][letter] || [];
+    const own = all.filter((w) => this.onTopic(w));
+    if (own.length) return own;
+    const inside = (BY_LETTER[this.lang][letter] || []).filter((w) => w.rank[this.theme] > 0); // not ELIO, who is first everywhere
+    return inside.length ? inside : all;
+  }
+
+  /**
    * Words in the order we would like to use them: ones not on the board yet
-   * first, and within those the topic's own words before everything else.
-   * `shuffle` mixes each group up; otherwise the topic's own order is kept.
+   * first. `shuffle` mixes each group up; otherwise the topic's own order is kept.
    */
   ordered(list, shuffle) {
     const mix = shuffle ? new Map(list.map((w) => [w, this.random()])) : null;
-    const score = (w) => (this.used.has(w) ? 4 : 0) + (this.onTopic(w) ? 0 : 2) + (mix ? mix.get(w) : (w.rank[this.theme] ?? 0) / 1000);
+    const score = (w) => (this.used.has(w) ? 1 : 0) + (mix ? mix.get(w) : (w.rank[this.theme] ?? 0)) / 1000;
     return [...list].sort((a, b) => score(a) - score(b));
   }
 
@@ -103,7 +116,7 @@ export class Board {
   growFrom(cell) {
     const dirs = ['h', 'v'].filter((d) => !cell[d]);
     if (dirs.length) {
-      for (const word of this.ordered(BY_LETTER[this.lang][cell.letter] || [], true)) {
+      for (const word of this.ordered(this.choices(cell.letter, BY_LETTER), true)) {
         const spots = [];
         for (let i = 0; i < word.text.length; i++) {
           if (word.text[i] !== cell.letter) continue;
@@ -126,8 +139,8 @@ export class Board {
 
   /** A letter was pressed: add the next word that starts with it. */
   addLetter(letter, near = this.focus) {
-    const list = BY_FIRST[this.lang][letter];
-    if (!list) return null;
+    const list = this.choices(letter, BY_FIRST);
+    if (!list.length) return null;
     if (list.every((w) => this.used.has(w))) list.forEach((w) => this.used.delete(w));
     const order = this.ordered(list, false);
     const dist = (s, w) => {

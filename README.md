@@ -21,7 +21,8 @@ Then open the address it prints (http://localhost:5173).
 - **Pick a topic** on the first screen: Space, Animals, Vehicles, Sport, Outdoors, Food, Home, Body, Sea or Colours.
   The topic button (top right) brings the screen back; picking a topic starts a fresh board.
 - **Letter bar or keyboard**: adds the next word of the topic starting with that letter (E is always ELIO first;
-  in Space, M is MERCURY then MARS). A dimmed letter has no word in this topic and gives one from another topic.
+  in Space, M is MERCURY then MARS). Every letter stays in the topic: where no word of the topic starts with
+  the letter, the key gives a word that has the letter in it (X in Animals is FOX).
 - **Tap a tile**: a new word grows through that tile, like adding to a Scrabble board.
 - **The guide above the letters** shows the word in English and in Dutch. Tap either one to hear it in that language.
 - **Tap the word at the top** (or press space): hear it again.

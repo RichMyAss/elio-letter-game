@@ -94,6 +94,14 @@ button {
   transform: none;
   color: color-mix(in srgb, var(--tint, #fff) 35%, #fff);
 }
+/* the letter that was pressed, where it sits inside the word (the X of FOX) */
+#word span.key.on {
+  color: #fff;
+  transform: translateY(-0.08em) scale(1.22);
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.14em;
+}
 #emoji {
   font-size: 0.85em;
   letter-spacing: 0;
@@ -266,12 +274,6 @@ button {
 #keys button.down {
   transform: translateY(6%) scale(0.92);
   filter: brightness(1.5);
-}
-/* a letter the topic has no word for: it still works, with a word from another topic */
-#keys button.off {
-  opacity: 0.42;
-  filter: saturate(0.5);
-  box-shadow: none;
 }
 
 /* The topic picker */
