@@ -20,13 +20,41 @@ export function unlock() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
+    // On an iPhone or iPad, Web Audio is silenced by the ring/silent switch
+    // unless the page says it is playing media, as a video would.
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch {
+      // not supported here; the switch decides
+    }
     ctx = new AC();
     master = ctx.createGain();
     master.gain.value = 0.4;
     master.connect(ctx.destination);
+    // iOS only really opens the sound once something has been started from a tap.
+    const silence = ctx.createBufferSource();
+    silence.buffer = ctx.createBuffer(1, 1, 22050);
+    silence.connect(ctx.destination);
+    silence.start();
   }
-  if (ctx.state === 'suspended') ctx.resume();
+  wake();
 }
+
+/** Phones stop the sound ('suspended' or 'interrupted') whenever the game is left. */
+function wake() {
+  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+}
+
+// Any touch or key opens the sound, wherever it lands. A finger going down
+// does not count for iOS, so listen for it lifting as well.
+for (const type of ['pointerup', 'touchend', 'click', 'keydown']) {
+  window.addEventListener(type, unlock, { capture: true, passive: true });
+}
+// Coming back to the game after a call, the lock screen or another app.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) wake();
+});
+window.addEventListener('pageshow', wake);
 
 function tone(freq, when, length, level, type = 'sine') {
   if (!ctx || muted) return;
