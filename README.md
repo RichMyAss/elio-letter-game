@@ -1,6 +1,6 @@
-# Elio's Space Letters
+# Elio's Letters
 
-An endless 3D Scrabble board in space. Press a letter and a word drops in,
+An endless 3D Scrabble board among the stars, for learning words in English and Dutch. Press a letter and a word drops in,
 tile by tile, and is read out loud. Tap any tile and a new word grows through it.
 
 Play it online: https://richmyass.github.io/elio-letter-game/ (works on phones too).
