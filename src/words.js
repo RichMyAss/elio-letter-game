@@ -1,144 +1,218 @@
-// Word lists for the game, one per language. For each letter the words are in
-// priority order: pressing that letter gives the first word that has not been
-// used yet, so E says ELIO first, M says MERCURY and then MARS, and so on.
-// Format: WORD:emoji (emoji optional). Letters A to Z only.
+// The words of the game, grouped into topics. Every entry is one idea written
+// as ENGLISH/DUTCH:emoji, so each word always knows its partner in the other
+// language. Letters A to Z only, one word each, no accents.
+//
+// The order inside a topic is the order the words come out when a letter is
+// pressed, so in Space M gives MERCURY and then MARS.
 
-const RAW = {
-  en: {
-    A: 'ASTRONAUT:👨‍🚀 ALIEN:👽 ASTEROID:☄️ APPLE:🍎 ANT:🐜 ARM:💪 AIR ART:🎨 ANIMAL:🐾 ARROW:➡️',
-    B: 'BLAST:💥 BALL:⚽ BEAR:🐻 BIRD:🐦 BOAT:⛵ BOOK:📖 BLUE:🔵 BUS:🚌 BANANA:🍌 BED:🛏️ BIG',
-    C: 'COMET:☄️ CRATER COSMOS:🌌 CAT:🐱 CAR:🚗 CAKE:🎂 COW:🐮 CUP:🥤 CLOUD:☁️ COLD:🥶 CRAB:🦀',
-    D: 'DINOSAUR:🦖 DOG:🐶 DUCK:🦆 DAD:👨 DRUM:🥁 DOOR:🚪 DAY:🌞 DARK:🌑 DRAGON:🐉 DUST',
-    E: 'ELIO:⭐ EARTH:🌍 ECLIPSE:🌘 EGG:🥚 EAR:👂 EYE:👁️ ELEPHANT:🐘 EAT:🍽️ ENGINE:🚂 EAGLE:🦅',
-    F: 'FLY:🪰 FIRE:🔥 FISH:🐟 FROG:🐸 FAST:💨 FLAME:🔥 FOX:🦊 FUN:🎉 FOOT:🦶 FARM:🚜 FLOAT:🎈',
-    G: 'GALAXY:🌌 GRAVITY GAS:💨 GIANT GREEN:🟢 GAME:🎮 GOAT:🐐 GOLD:🥇 GLOW:✨ GO:🚦',
-    H: 'HELMET:⛑️ HOT:🥵 HAT:🎩 HOUSE:🏠 HAND:✋ HORSE:🐴 HAPPY:😀 HUG:🤗 HILL:⛰️ HERO:🦸',
-    I: 'ICE:🧊 ISLAND:🏝️ IGLOO INK:🖋️ INSECT:🐞 IDEA:💡 IRON',
-    J: 'JUPITER:🪐 JET:✈️ JUMP:🦘 JAM:🍓 JUICE:🧃 JELLY:🍮 JOY:😊 JUNGLE:🌴',
-    K: 'KITE:🪁 KING:🤴 KEY:🔑 KIWI:🥝 KOALA:🐨 KICK:🦵 KIND:💛',
-    L: 'LAUNCH:🚀 LIGHT:💡 LUNAR:🌙 LION:🦁 LEAF:🍃 LEGO:🧱 LAMP:🛋️ LOVE:❤️ LEMON:🍋 LAND',
-    M: 'MERCURY:🪐 MARS:🔴 MOON:🌙 METEOR:☄️ MUM:👩 MILK:🥛 MOUSE:🐭 MONKEY:🐵 MAP:🗺️ MUD',
-    N: 'NEPTUNE:🔵 NIGHT:🌃 NEBULA:🌌 NOVA:💥 NOSE:👃 NEST:🪺 NUT:🥜 NET NINE:9️⃣ NOISE:📢',
-    O: 'ORBIT:💫 OCEAN:🌊 OWL:🦉 ORANGE:🍊 OCTOPUS:🐙 ONE:1️⃣ OPEN:📭 OVEN',
-    P: 'PLANET:🪐 PLUTO:🧊 PIZZA:🍕 PIG:🐷 PARK:🛝 PLANE:✈️ PINK:🩷 PANDA:🐼 PIRATE:🏴‍☠️ PEN:🖊️',
-    Q: 'QUASAR:✨ QUEEN:👸 QUICK:⚡ QUIET:🤫 QUIZ:❓ QUACK:🦆',
-    R: 'ROCKET:🚀 RING:💍 ROBOT:🤖 ROVER:🛻 RED:🔴 RAIN:🌧️ RABBIT:🐰 RUN:🏃 RAINBOW:🌈 ROAR:🦁',
-    S: 'SATURN:🪐 SUN:☀️ STAR:⭐ SPACE:🌌 SKY:🌤️ SHIP:🚢 SOLAR:☀️ SNOW:❄️ SNAKE:🐍 SOCK:🧦 SIX:6️⃣',
-    T: 'TELESCOPE:🔭 TITAN TIGER:🐯 TRAIN:🚂 TREE:🌳 TOY:🧸 TRUCK:🚚 TEN:🔟 TURTLE:🐢 TWO:2️⃣',
-    U: 'URANUS:🪐 UNIVERSE:🌌 UFO:🛸 UP:⬆️ UMBRELLA:☂️ UNICORN:🦄 UNDER:⬇️',
-    V: 'VENUS:🪐 VOLCANO:🌋 VAN:🚐 VIOLIN:🎻 VERY VEST:🦺 VOICE:🗣️',
-    W: 'WORLD:🌍 WATER:💧 WIND:🌬️ WHALE:🐋 WOLF:🐺 WAVE:🌊 WHEEL:🛞 WINTER:⛄ WOW:🤩',
-    X: 'XRAY:🩻 XYLOPHONE:🎶',
-    Y: 'YELLOW:🟡 YES:👍 YOYO:🪀 YAK:🐃 YEAR:📅 YOU:🫵 YUMMY:😋',
-    Z: 'ZOOM:💨 ZERO:0️⃣ ZEBRA:🦓 ZOO:🦒 ZAP:⚡ ZIGZAG:〰️ ZIP:🤐',
+const TOPICS = [
+  {
+    id: 'space',
+    emoji: '🚀',
+    title: 'SPACE/RUIMTE:🌌',
+    words:
+      'ROCKET/RAKET:🚀 MERCURY/MERCURIUS:🪐 MARS/MARS:🔴 MOON/MAAN:🌙 SUN/ZON:☀️ STAR/STER:⭐ PLANET/PLANEET:🪐 EARTH/AARDE:🌍 ' +
+      'VENUS/VENUS:🪐 JUPITER/JUPITER:🪐 SATURN/SATURNUS:🪐 URANUS/URANUS:🪐 NEPTUNE/NEPTUNUS:🔵 PLUTO/PLUTO:🧊 ' +
+      'ASTRONAUT/ASTRONAUT:👨‍🚀 ALIEN/ALIEN:👽 COMET/KOMEET:☄️ METEOR/METEOOR:☄️ UNIVERSE/HEELAL:🌌 TELESCOPE/TELESCOOP:🔭 ' +
+      'UFO/UFO:🛸 ROBOT/ROBOT:🤖 SATELLITE/SATELLIET:🛰️ CRATER/KRATER NIGHT/NACHT:🌃 SKY/LUCHT:🌤️ LIGHT/LICHT:💡 ' +
+      'DARK/DONKER:🌑 HELMET/HELM:⛑️ WORLD/WERELD:🌍',
   },
-  nl: {
-    A: 'AARDE:🌍 ASTRONAUT:👨‍🚀 ALIEN:👽 APPEL:🍎 AAP:🐵 AUTO:🚗 ARM:💪 AREND:🦅 AVOND:🌆 ANKER:⚓',
-    B: 'BAL:⚽ BEER:🐻 BOOT:⛵ BOEK:📖 BLAUW:🔵 BUS:🚌 BANAAN:🍌 BED:🛏️ BOOM:🌳 BLOEM:🌸 BRIL:👓',
-    C: 'CAVIA:🐹 CIRCUS:🎪 CITROEN:🍋 CLOWN:🤡 CADEAU:🎁 CACTUS:🌵 COMPUTER:💻 CHIPS',
-    D: 'DINO:🦖 DRAAK:🐉 DEUR:🚪 DAG:🌞 DONKER:🌑 DOLFIJN:🐬 DOOS:📦 DAK:🏠 DUIF:🕊️ DRIE:3️⃣',
-    E: 'ELIO:⭐ EEND:🦆 EI:🥚 EZEL:🫏 EILAND:🏝️ EEN:1️⃣ ETEN:🍽️ EGEL:🦔 EMMER:🪣 ENGEL:👼',
-    F: 'FIETS:🚲 FLES:🍼 FRUIT:🍇 FEEST:🎉 FOTO:📷 FAKKEL:🔥 FILM:🎬 FLUIT',
-    G: 'GEEL:🟡 GROEN:🟢 GIRAF:🦒 GEIT:🐐 GOUD:🥇 GLAS:🥛 GRAS:🌱 GITAAR:🎸 GROOT GAS:💨',
-    H: 'HEELAL:🌌 HELM:⛑️ HOND:🐶 HUIS:🏠 HAND:✋ HART:❤️ HOED:🎩 HAAI:🦈 HEET:🥵 HELD:🦸',
-    I: 'IJS:🍦 IGLO INKT:🖋️ INSECT:🐞 IDEE:💡 IJZER',
-    J: 'JUPITER:🪐 JAS:🧥 JONGEN:👦 JURK:👗 JAAR:📅 JA:👍 JAM:🍓 JUNGLE:🌴',
-    K: 'KOMEET:☄️ KRATER KAT:🐱 KOE:🐮 KIP:🐔 KIKKER:🐸 KAAS:🧀 KONING:🤴 KOUD:🥶 KOEK:🍪 KNUFFEL:🧸',
-    L: 'LICHT:💡 LUCHT:🌤️ LEEUW:🦁 LAMP:🛋️ LEGO:🧱 LIEF:❤️ LEPEL:🥄 LACH:😄 LENTE:🌷 LAND',
-    M: 'MERCURIUS:🪐 MARS:🔴 MAAN:🌙 METEOOR:☄️ MAMA:👩 MELK:🥛 MUIS:🐭 MIER:🐜 MOND:👄 MODDER',
-    N: 'NEPTUNUS:🔵 NACHT:🌃 NEVEL:🌌 NEUS:👃 NEST:🪺 NOOT:🥜 NEGEN:9️⃣ NAT:💧 NIEUW',
-    O: 'OCEAAN:🌊 OLIFANT:🐘 OOG:👁️ OOR:👂 OMA:👵 OPA:👴 ORANJE:🟠 OCTOPUS:🐙 ONWEER:⛈️ OVEN',
-    P: 'PLANEET:🪐 PLUTO:🧊 PIZZA:🍕 PAARD:🐴 PAPA:👨 PANDA:🐼 PIRAAT:🏴‍☠️ PEN:🖊️ POES:🐱 PEER:🍐 PAARS:🟣',
-    Q: 'QUASAR:✨ QUIZ:❓',
-    R: 'RAKET:🚀 RUIMTE:🌌 RING:💍 ROBOT:🤖 ROOD:🔴 REGEN:🌧️ REUS ROOS:🌹 REGENBOOG:🌈 RUG',
-    S: 'SATURNUS:🪐 STER:⭐ SCHIP:🚢 SNEEUW:❄️ SLANG:🐍 SOK:🧦 SCHOOL:🏫 SPIN:🕷️ STOEL:🪑 SPEL:🎲 SAP:🧃',
-    T: 'TELESCOOP:🔭 TIJGER:🐯 TREIN:🚂 TAART:🎂 TAND:🦷 TWEE:2️⃣ TIEN:🔟 TUIN:🌻 TOREN:🗼 TAFEL',
-    U: 'URANUS:🪐 UFO:🛸 UIL:🦉 UI:🧅 UUR:🕐 UIT',
-    V: 'VENUS:🪐 VUUR:🔥 VIS:🐟 VOGEL:🐦 VLIEG:🪰 VOS:🦊 VLAM:🔥 VIER:4️⃣ VRIEND:🤝 VULKAAN:🌋 VLINDER:🦋',
-    W: 'WERELD:🌍 WATER:💧 WIND:🌬️ WOLK:☁️ WOLF:🐺 WALVIS:🐋 WIEL:🛞 WINTER:⛄ WIT:⚪ WORTEL:🥕',
-    X: 'XYLOFOON:🎶',
-    Y: 'YOGHURT:🥛 YOGA:🧘 YAK:🐃',
-    Z: 'ZON:☀️ ZEE:🌊 ZEBRA:🦓 ZWART:⚫ ZES:6️⃣ ZAND:🏖️ ZOMER:🌞 ZEVEN:7️⃣ ZWEMMEN:🏊 ZAK',
+  {
+    id: 'animals',
+    emoji: '🦁',
+    title: 'ANIMALS/DIEREN:🐾',
+    words:
+      'DOG/HOND:🐶 CAT/KAT:🐱 LION/LEEUW:🦁 TIGER/TIJGER:🐯 BEAR/BEER:🐻 ELEPHANT/OLIFANT:🐘 MONKEY/AAP:🐵 GIRAFFE/GIRAF:🦒 ' +
+      'ZEBRA/ZEBRA:🦓 HORSE/PAARD:🐴 COW/KOE:🐮 PIG/VARKEN:🐷 SHEEP/SCHAAP:🐑 GOAT/GEIT:🐐 CHICKEN/KIP:🐔 DUCK/EEND:🦆 ' +
+      'RABBIT/KONIJN:🐰 MOUSE/MUIS:🐭 FROG/KIKKER:🐸 SNAKE/SLANG:🐍 BIRD/VOGEL:🐦 OWL/UIL:🦉 FOX/VOS:🦊 WOLF/WOLF:🐺 ' +
+      'PANDA/PANDA:🐼 KOALA/KOALA:🐨 KANGAROO/KANGOEROE:🦘 HEDGEHOG/EGEL:🦔 DONKEY/EZEL:🫏 HAMSTER/HAMSTER:🐹 BEE/BIJ:🐝 ' +
+      'ANT/MIER:🐜 BUTTERFLY/VLINDER:🦋 SPIDER/SPIN:🕷️ DINO/DINO:🦖 DRAGON/DRAAK:🐉 UNICORN/EENHOORN:🦄 ZOO/DIERENTUIN:🦒',
   },
-};
+  {
+    id: 'vehicles',
+    emoji: '🚗',
+    title: 'VEHICLES/VOERTUIGEN:🚗',
+    words:
+      'CAR/AUTO:🚗 BUS/BUS:🚌 TRAIN/TREIN:🚂 PLANE/VLIEGTUIG:✈️ BOAT/BOOT:⛵ SHIP/SCHIP:🚢 BIKE/FIETS:🚲 TRUCK/VRACHTWAGEN:🚚 ' +
+      'TRACTOR/TRACTOR:🚜 TAXI/TAXI:🚕 TRAM/TRAM:🚊 METRO/METRO:🚇 HELICOPTER/HELIKOPTER:🚁 SCOOTER/STEP:🛴 MOTORBIKE/MOTOR:🏍️ ' +
+      'VAN/BUSJE:🚐 JEEP/JEEP:🚙 AMBULANCE/AMBULANCE:🚑 POLICE/POLITIE:🚓 DIGGER/GRAAFMACHINE:🚜 CRANE/KRAAN:🏗️ QUAD/QUAD ' +
+      'SLED/SLEE:🛷 BALLOON/BALLON:🎈 SKATEBOARD/SKATEBOARD:🛹 ROCKET/RAKET:🚀 WHEEL/WIEL:🛞 ROAD/WEG:🛣️ BRIDGE/BRUG:🌉 ' +
+      'TUNNEL/TUNNEL GARAGE/GARAGE STATION/STATION:🚉 TICKET/KAARTJE:🎫',
+  },
+  {
+    id: 'sport',
+    emoji: '⚽',
+    title: 'SPORT/SPORT:🏅',
+    words:
+      'BALL/BAL:⚽ FOOTBALL/VOETBAL:⚽ TENNIS/TENNIS:🎾 HOCKEY/HOCKEY:🏑 JUDO/JUDO:🥋 SWIM/ZWEMMEN:🏊 RUN/RENNEN:🏃 JUMP/SPRINGEN:🦘 ' +
+      'GOAL/DOEL:🥅 TEAM/TEAM WIN/WINNEN:🏆 MEDAL/MEDAILLE:🥇 CUP/BEKER:🏆 RACE/RACE:🏁 SKATE/SCHAATSEN:⛸️ SKI/SKI:🎿 ' +
+      'BASKETBALL/BASKETBAL:🏀 RUGBY/RUGBY:🏉 CYCLING/FIETSEN:🚴 DANCE/DANSEN:💃 GYM/GYM:🤸 YOGA/YOGA:🧘 KICK/SCHOPPEN:🦵 ' +
+      'THROW/GOOIEN CATCH/VANGEN COACH/COACH GAME/SPEL:🎲 FAST/SNEL:💨 STRONG/STERK:💪 CLIMB/KLIMMEN:🧗 SURF/SURFEN:🏄 ' +
+      'BOXING/BOKSEN:🥊 NET/NET:🥅 WHISTLE/FLUITJE',
+  },
+  {
+    id: 'outdoors',
+    emoji: '🌳',
+    title: 'OUTDOORS/BUITEN:🌳',
+    words:
+      'TREE/BOOM:🌳 FLOWER/BLOEM:🌸 GRASS/GRAS:🌱 LEAF/BLAD:🍃 FOREST/BOS:🌲 MOUNTAIN/BERG:⛰️ RIVER/RIVIER:🏞️ LAKE/MEER:🏞️ ' +
+      'RAIN/REGEN:🌧️ SNOW/SNEEUW:❄️ WIND/WIND:🌬️ CLOUD/WOLK:☁️ RAINBOW/REGENBOOG:🌈 STORM/STORM:⛈️ GARDEN/TUIN:🌻 PARK/PARK:🛝 ' +
+      'TENT/TENT:⛺ FIRE/VUUR:🔥 STONE/STEEN:🪨 STICK/STOK MUD/MODDER PATH/PAD HILL/HEUVEL FIELD/VELD PICNIC/PICKNICK:🧺 ' +
+      'KITE/VLIEGER:🪁 SWING/SCHOMMEL SLIDE/GLIJBAAN:🛝 SUMMER/ZOMER:🌞 WINTER/WINTER:⛄ SPRING/LENTE:🌷 AUTUMN/HERFST:🍂 ' +
+      'CACTUS/CACTUS:🌵 VOLCANO/VULKAAN:🌋 JUNGLE/JUNGLE:🌴 ICE/IJS:🧊 UMBRELLA/PARAPLU:☂️ NEST/NEST:🪺',
+  },
+  {
+    id: 'food',
+    emoji: '🍎',
+    title: 'FOOD/ETEN:🍽️',
+    words:
+      'APPLE/APPEL:🍎 BANANA/BANAAN:🍌 PEAR/PEER:🍐 LEMON/CITROEN:🍋 STRAWBERRY/AARDBEI:🍓 GRAPE/DRUIF:🍇 CHERRY/KERS:🍒 ' +
+      'MELON/MELOEN:🍈 KIWI/KIWI:🥝 CARROT/WORTEL:🥕 TOMATO/TOMAAT:🍅 POTATO/AARDAPPEL:🥔 ONION/UI:🧅 BREAD/BROOD:🍞 ' +
+      'CHEESE/KAAS:🧀 EGG/EI:🥚 MILK/MELK:🥛 WATER/WATER:💧 JUICE/SAP:🧃 PIZZA/PIZZA:🍕 PASTA/PASTA:🍝 RICE/RIJST:🍚 ' +
+      'SOUP/SOEP:🍲 CAKE/TAART:🎂 COOKIE/KOEKJE:🍪 JAM/JAM:🍓 HONEY/HONING:🍯 NUT/NOOT:🥜 FISH/VIS:🐟 YOGURT/YOGHURT:🥛 ' +
+      'PANCAKE/PANNENKOEK:🥞 FRIES/FRIET:🍟 BUTTER/BOTER:🧈 SALAD/SALADE:🥗 SUGAR/SUIKER SALT/ZOUT:🧂',
+  },
+  {
+    id: 'home',
+    emoji: '🏠',
+    title: 'HOME/THUIS:🏠',
+    words:
+      'HOUSE/HUIS:🏠 DOOR/DEUR:🚪 WINDOW/RAAM:🪟 ROOF/DAK BED/BED:🛏️ CHAIR/STOEL:🪑 TABLE/TAFEL LAMP/LAMP:💡 SOFA/BANK:🛋️ ' +
+      'KITCHEN/KEUKEN BATH/BAD:🛁 KEY/SLEUTEL:🔑 CLOCK/KLOK:🕐 BOOK/BOEK:📖 TOY/SPEELGOED:🧸 TEDDY/KNUFFEL:🧸 MUM/MAMA:👩 ' +
+      'DAD/PAPA:👨 BABY/BABY:👶 GRANDMA/OMA:👵 GRANDPA/OPA:👴 BROTHER/BROER:👦 SISTER/ZUS:👧 FAMILY/FAMILIE:👪 ' +
+      'SPOON/LEPEL:🥄 FORK/VORK:🍴 PLATE/BORD:🍽️ GLASS/GLAS:🥛 STAIRS/TRAP PHONE/TELEFOON:📱 COMPUTER/COMPUTER:💻 ' +
+      'OVEN/OVEN FRIDGE/KOELKAST SOAP/ZEEP:🧼 TOWEL/HANDDOEK PILLOW/KUSSEN BLANKET/DEKEN BOX/DOOS:📦 WALL/MUUR:🧱 ROOM/KAMER',
+  },
+  {
+    id: 'body',
+    emoji: '🖐️',
+    title: 'BODY/LICHAAM:🧍',
+    words:
+      'HEAD/HOOFD HAIR/HAAR:💇 EYE/OOG:👁️ EAR/OOR:👂 NOSE/NEUS:👃 MOUTH/MOND:👄 TOOTH/TAND:🦷 TONGUE/TONG:👅 FACE/GEZICHT:🙂 ' +
+      'NECK/NEK ARM/ARM:💪 HAND/HAND:✋ FINGER/VINGER:☝️ THUMB/DUIM:👍 LEG/BEEN:🦵 KNEE/KNIE FOOT/VOET:🦶 TOE/TEEN BACK/RUG ' +
+      'TUMMY/BUIK HEART/HART:❤️ BONE/BOT:🦴 SKIN/HUID SHOULDER/SCHOUDER ELBOW/ELLEBOOG CHIN/KIN CHEEK/WANG HAPPY/BLIJ:😀 ' +
+      'SLEEP/SLAPEN:😴 CRY/HUILEN:😢 LAUGH/LACHEN:😂 DRINK/DRINKEN:🥤 WALK/LOPEN:🚶 SEE/ZIEN:👀 HEAR/HOREN:👂 VOICE/STEM:🗣️',
+  },
+  {
+    id: 'sea',
+    emoji: '🌊',
+    title: 'SEA/ZEE:🌊',
+    words:
+      'FISH/VIS:🐟 WHALE/WALVIS:🐋 SHARK/HAAI:🦈 DOLPHIN/DOLFIJN:🐬 OCTOPUS/OCTOPUS:🐙 CRAB/KRAB:🦀 TURTLE/SCHILDPAD:🐢 ' +
+      'SEAL/ZEEHOND:🦭 STARFISH/ZEESTER:⭐ JELLYFISH/KWAL:🪼 SHELL/SCHELP:🐚 WAVE/GOLF:🌊 BEACH/STRAND:🏖️ SAND/ZAND ' +
+      'BOAT/BOOT:⛵ SHIP/SCHIP:🚢 PIRATE/PIRAAT:🏴‍☠️ ANCHOR/ANKER:⚓ LIGHTHOUSE/VUURTOREN ISLAND/EILAND:🏝️ OCEAN/OCEAAN:🌊 ' +
+      'WATER/WATER:💧 SEAGULL/MEEUW PENGUIN/PINGUIN:🐧 LOBSTER/KREEFT:🦞 SHRIMP/GARNAAL:🦐 CORAL/KORAAL:🪸 ' +
+      'MERMAID/ZEEMEERMIN:🧜 TREASURE/SCHAT:💰 SWIM/ZWEMMEN:🏊 DIVE/DUIKEN:🤿 BUCKET/EMMER:🪣 SPADE/SCHEP SAIL/ZEIL:⛵ ' +
+      'HARBOUR/HAVEN SEAHORSE/ZEEPAARDJE',
+  },
+  {
+    id: 'colours',
+    emoji: '🎨',
+    title: 'COLOURS/KLEUREN:🎨',
+    words:
+      'RED/ROOD:🔴 BLUE/BLAUW:🔵 GREEN/GROEN:🟢 YELLOW/GEEL:🟡 ORANGE/ORANJE:🟠 PURPLE/PAARS:🟣 PINK/ROZE:🩷 BROWN/BRUIN:🟤 ' +
+      'BLACK/ZWART:⚫ WHITE/WIT:⚪ GREY/GRIJS GOLD/GOUD:🥇 SILVER/ZILVER:🥈 ONE/EEN:1️⃣ TWO/TWEE:2️⃣ THREE/DRIE:3️⃣ FOUR/VIER:4️⃣ ' +
+      'FIVE/VIJF:5️⃣ SIX/ZES:6️⃣ SEVEN/ZEVEN:7️⃣ EIGHT/ACHT:8️⃣ NINE/NEGEN:9️⃣ TEN/TIEN:🔟 ZERO/NUL:0️⃣ CIRCLE/CIRKEL:⭕ ' +
+      'SQUARE/VIERKANT:🟥 TRIANGLE/DRIEHOEK:🔺 HEART/HART:❤️ STAR/STER:⭐ BIG/GROOT SMALL/KLEIN PAINT/VERF:🎨 ' +
+      'PENCIL/POTLOOD:✏️ DRAW/TEKENEN:✏️ COLOUR/KLEUR:🎨 RAINBOW/REGENBOOG:🌈',
+  },
+];
+
+/** In every topic, and first in line, so E is always ELIO. */
+const EVERYWHERE = 'ELIO/ELIO:⭐';
+
+/** Not in any topic: these only fill letters a topic has no word for. */
+const SPARE = 'QUEEN/KONINGIN:👸 KING/KONING:🤴 QUIZ/QUIZ:❓ XYLOPHONE/XYLOFOON:🎶 INSECT/INSECT:🐞 YES/JA:👍 HELLO/HALLO:👋';
 
 /** How each planet looks: tile colour and the little planet shown above the word. */
 const LOOKS = {
-  sun: { tint: '#ffb020', kind: 'sun' },
-  mercury: { tint: '#d6a274', kind: 'rock' },
-  venus: { tint: '#ffcf3f', kind: 'bands' },
-  earth: { tint: '#3c8dff', kind: 'earth' },
-  moon: { tint: '#b4c2ee', kind: 'rock' },
-  mars: { tint: '#ff5a36', kind: 'rock' },
-  jupiter: { tint: '#ff9d5c', kind: 'bands' },
-  saturn: { tint: '#ffb23d', kind: 'bands', ring: true },
-  uranus: { tint: '#6fe6e0', kind: 'bands', ring: true },
-  neptune: { tint: '#4b6bff', kind: 'bands' },
-  pluto: { tint: '#e2ad84', kind: 'rock' },
+  SUN: { tint: '#ffb020', kind: 'sun' },
+  MERCURY: { tint: '#d6a274', kind: 'rock' },
+  VENUS: { tint: '#ffcf3f', kind: 'bands' },
+  EARTH: { tint: '#3c8dff', kind: 'earth' },
+  MOON: { tint: '#b4c2ee', kind: 'rock' },
+  MARS: { tint: '#ff5a36', kind: 'rock' },
+  JUPITER: { tint: '#ff9d5c', kind: 'bands' },
+  SATURN: { tint: '#ffb23d', kind: 'bands', ring: true },
+  URANUS: { tint: '#6fe6e0', kind: 'bands', ring: true },
+  NEPTUNE: { tint: '#4b6bff', kind: 'bands' },
+  PLUTO: { tint: '#e2ad84', kind: 'rock' },
 };
 
-const PLANET_NAMES = {
-  en: { SUN: 'sun', MERCURY: 'mercury', VENUS: 'venus', EARTH: 'earth', MOON: 'moon', MARS: 'mars', JUPITER: 'jupiter', SATURN: 'saturn', URANUS: 'uranus', NEPTUNE: 'neptune', PLUTO: 'pluto' },
-  nl: { ZON: 'sun', MERCURIUS: 'mercury', VENUS: 'venus', AARDE: 'earth', MAAN: 'moon', MARS: 'mars', JUPITER: 'jupiter', SATURNUS: 'saturn', URANUS: 'uranus', NEPTUNUS: 'neptune', PLUTO: 'pluto' },
-};
-
-/** Space words are favoured when a tapped tile grows a new word. */
-const SPACE = {
-  en:
-    'ASTRONAUT ALIEN ASTEROID BLAST COMET CRATER COSMOS EARTH ECLIPSE ELIO GALAXY GRAVITY HELMET JUPITER ' +
-    'LAUNCH LUNAR MERCURY MARS MOON METEOR NEPTUNE NIGHT NEBULA NOVA ORBIT PLANET PLUTO QUASAR ROCKET ROVER ' +
-    'SATURN SUN STAR SPACE SKY SOLAR TELESCOPE TITAN URANUS UNIVERSE UFO VENUS WORLD ZOOM',
-  nl:
-    'AARDE ASTRONAUT ALIEN ELIO HEELAL HELM JUPITER KOMEET KRATER LICHT LUCHT MERCURIUS MARS MAAN METEOOR ' +
-    'NEPTUNUS NACHT NEVEL PLANEET PLUTO QUASAR RAKET RUIMTE SATURNUS STER TELESCOOP URANUS UFO VENUS WERELD ZON',
-};
+/** Names, which keep their capital letter in the little guide under the board. */
+const NAMES = new Set('ELIO EARTH MERCURY MARS VENUS JUPITER SATURN URANUS NEPTUNE PLUTO'.split(' '));
 
 /**
  * What to hand the voice when the plain word would be said wrong.
  * English reads "Elio" as "ih-LEE-oh"; "Ellio" comes out as "EL-ee-oh".
  */
 export const SAY = {
-  en: { ELIO: 'Ellio', XRAY: 'x-ray', UFO: 'U F O', YOYO: 'yo-yo' },
-  nl: {},
+  en: { ELIO: 'Ellio', UFO: 'U F O' },
+  // The Dutch voice model returns nothing at all for "Been.", but manages with a second full stop.
+  nl: { BEEN: 'Been.' },
 };
-
-/** The first word on a fresh board. */
-const GREETING = { en: 'HELLO:👋', nl: 'HALLO:👋' };
 
 export const LANGS = {
-  en: { flag: '🇬🇧', name: 'English', hint: 'Tap a letter!', locale: 'en-US' },
-  nl: { flag: '🇳🇱', name: 'Nederlands', hint: 'Tik op een letter!', locale: 'nl-NL' },
+  en: { flag: '🇬🇧', name: 'English', hint: 'Tap a letter!', pick: 'Pick a topic', locale: 'en-US' },
+  nl: { flag: '🇳🇱', name: 'Nederlands', hint: 'Tik op een letter!', pick: 'Kies een thema', locale: 'nl-NL' },
 };
 
-function makeWord(lang, item) {
-  const [text, emoji = ''] = item.split(':');
-  const cap = text[0] + text.slice(1).toLowerCase();
-  const look = LOOKS[PLANET_NAMES[lang][text]] || null;
-  return { text, emoji, lang, say: SAY[lang][text] || cap, planet: look, space: false };
-}
+export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
 /** WORDS.en / WORDS.nl: every word. BY_FIRST and BY_LETTER index them by letter. */
-export const WORDS = {};
-export const BY_FIRST = {};
-export const BY_LETTER = {};
-export const HELLO = {};
+export const WORDS = { en: [], nl: [] };
+export const BY_FIRST = { en: {}, nl: {} };
+export const BY_LETTER = { en: {}, nl: {} };
+/** The topics, each with its title as a word in both languages. */
+export const THEMES = [];
 
-for (const lang of Object.keys(RAW)) {
-  const space = new Set(SPACE[lang].split(' '));
-  WORDS[lang] = [];
-  BY_FIRST[lang] = {};
-  BY_LETTER[lang] = {};
-  HELLO[lang] = makeWord(lang, GREETING[lang]);
-  for (const [letter, line] of Object.entries(RAW[lang])) {
-    BY_FIRST[lang][letter] = [];
-    for (const item of line.split(' ')) {
-      const word = makeWord(lang, item);
-      word.space = space.has(word.text);
-      WORDS[lang].push(word);
-      BY_FIRST[lang][letter].push(word);
-      for (const ch of new Set(word.text)) (BY_LETTER[lang][ch] ||= []).push(word);
-    }
-  }
+const known = { en: new Map(), nl: new Map() };
+
+function word(lang, text, emoji, name) {
+  const cap = text[0] + text.slice(1).toLowerCase();
+  const w = {
+    text,
+    lang,
+    emoji,
+    say: SAY[lang][text] || cap,
+    label: text === 'UFO' ? 'UFO' : name ? cap : text.toLowerCase(), // how it reads in normal writing
+    planet: null,
+    other: null, // the same idea in the other language
+    rank: {}, // topic id -> position in that topic (lower comes out first)
+  };
+  known[lang].set(text, w);
+  WORDS[lang].push(w);
+  (BY_FIRST[lang][text[0]] ||= []).push(w);
+  for (const ch of new Set(text)) (BY_LETTER[lang][ch] ||= []).push(w);
+  return w;
 }
 
-export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+/** Turn "MOON/MAAN:🌙" into a pair of words, or find the pair made earlier. */
+function pair(item) {
+  const [texts, emoji = ''] = item.split(':');
+  const [en, nl] = texts.split('/');
+  let a = known.en.get(en);
+  let b = known.nl.get(nl);
+  if (!a && !b) {
+    a = word('en', en, emoji, NAMES.has(en));
+    b = word('nl', nl, emoji, NAMES.has(en));
+    a.other = b;
+    b.other = a;
+    a.planet = b.planet = LOOKS[en] || null;
+  } else if (!a || !b || a.other !== b) {
+    throw new Error(`"${item}" clashes with another word that is spelled the same`);
+  }
+  return a;
+}
+
+for (const topic of TOPICS) {
+  const title = pair(topic.title);
+  const theme = { id: topic.id, emoji: topic.emoji, title: { en: title, nl: title.other } };
+  THEMES.push(theme);
+  [EVERYWHERE, ...topic.words.split(' '), topic.title].forEach((item, i) => {
+    const en = pair(item);
+    en.rank[topic.id] ??= i;
+    en.other.rank[topic.id] ??= i;
+  });
+}
+SPARE.split(' ').forEach(pair);

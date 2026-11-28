@@ -20,13 +20,29 @@
     </button>
 
     <div id="tools">
+      <button id="topic" type="button" title="Topics">🚀</button>
       <button id="lang" type="button" title="English">🇬🇧</button>
       <button id="sound" type="button" title="Sound on or off">🔊</button>
       <button id="fresh" type="button" title="Start a new board">🧹</button>
     </div>
 
     <div id="hint">Tap a letter!</div>
-    <div id="keys"></div>
+
+    <div id="dock">
+      <!-- the word in both languages; tap one to hear it -->
+      <div id="guide" hidden>
+        <button type="button" data-lang="en"><span>🇬🇧</span><b></b></button>
+        <span id="guide-emoji"></span>
+        <button type="button" data-lang="nl"><span>🇳🇱</span><b></b></button>
+      </div>
+      <div id="keys"></div>
+    </div>
+
+    <div id="topics">
+      <h1 id="pick"></h1>
+      <p id="pick-other"></p>
+      <div id="cards"></div>
+    </div>
     <div id="badge"></div>
 
     <script type="module" src="/src/main.js"></script>

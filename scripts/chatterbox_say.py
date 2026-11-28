@@ -20,6 +20,19 @@ outdir.mkdir(parents=True, exist_ok=True)
 device = "mps" if torch.backends.mps.is_available() else "cpu"
 model = ChatterboxMultilingualTTS.from_pretrained(device=device)
 SR = model.sr
+
+# The model allows itself 1000 sound tokens (40 seconds) per call. A take that
+# never decides it is finished would run all of that, taking minutes and a lot
+# of memory, so stop it early: one word never needs more than a few seconds.
+_inference = model.t3.inference
+
+
+def _short_inference(*args, **kwargs):
+    kwargs["max_new_tokens"] = 150
+    return _inference(*args, **kwargs)
+
+
+model.t3.inference = _short_inference
 TRIES = int(os.environ.get("CHATTERBOX_TRIES", "4"))
 FIRST_SEED = int(os.environ.get("CHATTERBOX_SEED", "0"))  # change to get different takes of a word
 
@@ -53,13 +66,21 @@ for line in sys.stdin:
     for seed in range(FIRST_SEED, FIRST_SEED + TRIES):
         torch.manual_seed(seed)
         # cfg_weight 0 stops the (English) built-in voice sample from colouring the accent
-        wav = model.generate(text, language_id=lang, audio_prompt_path=reference, cfg_weight=0.0 if reference is None else 0.5, exaggeration=0.5, temperature=0.7)
+        try:
+            wav = model.generate(text, language_id=lang, audio_prompt_path=reference, cfg_weight=0.0 if reference is None else 0.5, exaggeration=0.5, temperature=0.7)
+        except (IndexError, RuntimeError):
+            continue  # now and then a take comes out empty and the model trips over it
         take = spoken_part(wav.squeeze().cpu().numpy())
         seconds = len(take) / SR
+        if seconds < 0.1:
+            continue
         miss = abs(seconds - ideal) / ideal
         if best is None or miss < best[0]:
             best = (miss, take, seconds, seed)
         if 0.55 * ideal <= seconds <= 1.7 * ideal:
             break
+    if best is None:
+        print(f"{name}\tno usable take, try again with another CHATTERBOX_SEED\tFAILED", flush=True)
+        continue
     sf.write(str(outdir / (name + ".wav")), best[1], SR)
     print(f"{name}\t{best[2]:.2f}s\tseed {best[3]}\t{'ok' if best[0] <= 0.7 else 'CHECK'}", flush=True)

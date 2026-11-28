@@ -18,8 +18,12 @@ npm run dev
 
 Then open the address it prints (http://localhost:5173).
 
-- **Letter bar or keyboard**: adds the next word starting with that letter (E is ELIO first, M is MERCURY then MARS).
+- **Pick a topic** on the first screen: Space, Animals, Vehicles, Sport, Outdoors, Food, Home, Body, Sea or Colours.
+  The topic button (top right) brings the screen back; picking a topic starts a fresh board.
+- **Letter bar or keyboard**: adds the next word of the topic starting with that letter (E is always ELIO first;
+  in Space, M is MERCURY then MARS). A dimmed letter has no word in this topic and gives one from another topic.
 - **Tap a tile**: a new word grows through that tile, like adding to a Scrabble board.
+- **The guide above the letters** shows the word in English and in Dutch. Tap either one to hear it in that language.
 - **Tap the word at the top** (or press space): hear it again.
 - **Flag button**: switch between English and Dutch at any time. Words already on the board stay.
 - **Drag** to move around, **scroll or pinch** to zoom, 🧹 for a fresh board.
@@ -29,7 +33,9 @@ Then open the address it prints (http://localhost:5173).
 - `src/main.js` draws everything with three.js on WebGPU (it falls back to WebGL 2 by itself).
   All tiles share one shader material; each tile's colour, glow and letter are per-tile values.
 - `src/board.js` is the crossword logic: where a word may go so the board stays a valid Scrabble board.
-- `src/words.js` holds the English and Dutch word lists. The order in each line is the order the words come out.
+- `src/words.js` holds the topics. Every entry is one idea written as `ENGLISH/DUTCH:emoji`, so each word knows its
+  partner in the other language. The order in each topic is the order the words come out.
+  After changing it, run `node scripts/check-words.mjs` (checks the lists and plays a long random game).
 - `src/audio.js` plays the chimes and the voice.
 
 ## The voice
@@ -50,8 +56,11 @@ node scripts/make-voice.mjs en
 CHATTERBOX_PYTHON=/path/to/python3.11 node scripts/make-voice.mjs nl
 ```
 
-For Dutch, first `pip install chatterbox-tts "setuptools<81"` into a Python 3.11 environment.
-Dutch takes about half an hour; the top of `scripts/make-voice.mjs` shows how to use the
+For Dutch, first `pip install chatterbox-tts "setuptools<81"` into a Python 3.11 environment
+(on this computer that is `.voice-env/cb/bin/python`; the folder `.voice-env` is about 5 GB, is not in git,
+and can be deleted when no more words need recording).
+Only words without a clip are recorded, so a stopped run can simply be started again.
+Dutch takes a few seconds per word; the top of `scripts/make-voice.mjs` shows how to use the
 smaller, quicker Piper voice instead.
 A word with no clip is read by the browser's built in voice instead.
 `node scripts/check-voice.mjs en public/voice/en` runs the clips through a speech

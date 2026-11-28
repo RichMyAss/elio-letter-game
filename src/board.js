@@ -10,7 +10,8 @@ const key = (x, y) => x + ',' + y;
 export class Board {
   constructor(random = Math.random) {
     this.random = random;
-    this.lang = 'en'; // which word list new words come from; can change at any time
+    this.lang = 'en'; // which language new words come in; can change at any time
+    this.theme = 'space'; // which topic new words come from first
     this.cells = new Map();
     this.words = [];
     this.used = new Set();
@@ -82,13 +83,20 @@ export class Board {
     return out;
   }
 
-  /** Words in the order we would like to use them: fresh ones first. */
+  /** Is this word part of the topic being played? */
+  onTopic(word) {
+    return word.rank[this.theme] !== undefined;
+  }
+
+  /**
+   * Words in the order we would like to use them: ones not on the board yet
+   * first, and within those the topic's own words before everything else.
+   * `shuffle` mixes each group up; otherwise the topic's own order is kept.
+   */
   ordered(list, shuffle) {
-    const pool = shuffle ? [...list].sort(() => this.random() - 0.5) : [...list];
-    if (shuffle) pool.sort((a, b) => Number(b.space) - Number(a.space) + (this.random() - 0.5) * 1.5);
-    const fresh = pool.filter((w) => !this.used.has(w));
-    const seen = pool.filter((w) => this.used.has(w));
-    return [...fresh, ...seen];
+    const mix = shuffle ? new Map(list.map((w) => [w, this.random()])) : null;
+    const score = (w) => (this.used.has(w) ? 4 : 0) + (this.onTopic(w) ? 0 : 2) + (mix ? mix.get(w) : (w.rank[this.theme] ?? 0) / 1000);
+    return [...list].sort((a, b) => score(a) - score(b));
   }
 
   /** A tile was tapped: grow a new word through that tile. */
@@ -128,7 +136,7 @@ export class Board {
       const my = s.y + (dy * (w.text.length - 1)) / 2 - near.y;
       return mx * mx + my * my;
     };
-    // Always the next word in the list, so E is always ELIO first. Cross the
+    // Always the next word in line, so E is always ELIO first. Cross the
     // board where it fits; otherwise start a new island in the nearest free space.
     const word = order[0];
     const spots = this.crossingsFor(word);

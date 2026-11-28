@@ -49,10 +49,11 @@ button {
   display: flex;
   align-items: center;
   gap: 0.35em;
-  max-width: calc(100vw - 420px);
+  max-width: calc(100vw - 540px);
   min-height: 1.5em;
   padding: 0.08em 0.5em 0.12em;
-  font-size: clamp(28px, min(8vw, 10vh), 84px);
+  --size: clamp(28px, min(8vw, 10vh), 84px);
+  font-size: calc(var(--size) * var(--fit, 1)); /* --fit shrinks long words to the space there is */
   font-weight: 700;
   letter-spacing: 0.06em;
   line-height: 1.15;
@@ -161,14 +162,71 @@ button {
 }
 
 /* The letter rack along the bottom */
-#keys {
-  --cols: 13; /* letters per row */
-  --gap: clamp(4px, 0.8vw, 10px);
-  --side: clamp(8px, 1.6vw, 18px);
+/* Everything along the bottom: the two-language guide, then the letter keys */
+#dock {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+#dock > * {
+  pointer-events: auto;
+}
+
+#guide {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  max-width: calc(100vw - 12px);
+  font-size: clamp(15px, min(2.4vw, 4.4vh), 24px);
+}
+#guide[hidden] {
+  display: none;
+}
+#guide button {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  min-width: 0;
+  padding: 0.22em 0.75em 0.26em 0.55em;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 2px solid var(--edge);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  opacity: 0.8;
+  transition: transform 0.2s cubic-bezier(0.3, 1.8, 0.5, 1), opacity 0.2s, border-color 0.2s;
+}
+#guide b {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+/* the language being played */
+#guide button.now {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--tint, #fff) 80%, #fff);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--tint, #fff) 45%, transparent);
+}
+#guide button:active,
+#guide button.said {
+  transform: scale(1.12);
+  opacity: 1;
+}
+#guide-emoji:empty {
+  display: none;
+}
+
+#keys {
+  --cols: 13; /* letters per row */
+  --gap: clamp(4px, 0.8vw, 10px);
+  --side: clamp(8px, 1.6vw, 18px);
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -176,8 +234,7 @@ button {
   container-type: inline-size;
   /* the vh limit keeps the keys from eating a short screen, like a phone on its side */
   max-width: min(1100px, calc(var(--cols) * 14.5vh));
-  margin: 0 auto;
-  padding: 10px max(var(--side), env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(var(--side), env(safe-area-inset-left));
+  padding: 8px max(var(--side), env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(var(--side), env(safe-area-inset-left));
 }
 #keys button {
   --h: 200;
@@ -209,6 +266,109 @@ button {
 #keys button.down {
   transform: translateY(6%) scale(0.92);
   filter: brightness(1.5);
+}
+/* a letter the topic has no word for: it still works, with a word from another topic */
+#keys button.off {
+  opacity: 0.42;
+  filter: saturate(0.5);
+  box-shadow: none;
+}
+
+/* The topic picker */
+#topics {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1.2vh, 12px);
+  padding: calc(max(14px, env(safe-area-inset-top)) + 58px) 14px max(14px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  touch-action: pan-y;
+  background: radial-gradient(circle at 50% 40%, rgba(40, 20, 110, 0.55), rgba(3, 4, 20, 0.86));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: opacity 0.3s, visibility 0.3s;
+}
+#topics.closed {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#tools {
+  z-index: 6;
+}
+#pick {
+  margin: 0;
+  font-size: clamp(26px, min(6vw, 8vh), 56px);
+  font-weight: 700;
+  text-shadow: 0 0 24px rgba(140, 160, 255, 0.8);
+}
+#pick-other {
+  margin: 0 0 clamp(4px, 1.6vh, 18px);
+  font-size: clamp(15px, min(3vw, 4vh), 24px);
+  font-weight: 600;
+  opacity: 0.65;
+}
+#cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(8px, 1.4vw, 16px);
+  width: 100%;
+  max-width: 980px;
+}
+#cards button {
+  --h: 220;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1em;
+  min-width: 0;
+  padding: clamp(6px, 1.6vh, 18px) 6px;
+  color: #fff;
+  border-radius: 18px;
+  border: 2px solid hsl(var(--h) 100% 75% / 0.75);
+  background: radial-gradient(circle at 50% 30%, hsl(var(--h) 90% 55% / 0.55), hsl(var(--h) 80% 22% / 0.7));
+  box-shadow: 0 0 18px hsl(var(--h) 100% 60% / 0.35), inset 0 2px 5px hsl(0 0% 100% / 0.3);
+  transition: transform 0.18s cubic-bezier(0.3, 1.8, 0.5, 1), box-shadow 0.18s;
+}
+#cards .pic {
+  font-size: clamp(28px, min(6vw, 8vh), 64px);
+  line-height: 1.15;
+}
+#cards .name {
+  font-size: clamp(15px, min(2.4vw, 3.4vh), 26px);
+  font-weight: 700;
+}
+#cards .other {
+  font-size: clamp(12px, min(1.7vw, 2.5vh), 18px);
+  font-weight: 500;
+  opacity: 0.75;
+}
+#cards button.now {
+  border-color: #fff;
+  box-shadow: 0 0 26px hsl(var(--h) 100% 70% / 0.9), inset 0 2px 5px hsl(0 0% 100% / 0.3);
+}
+@media (hover: hover) {
+  #cards button:hover {
+    transform: translateY(-5%) scale(1.05);
+    box-shadow: 0 0 30px hsl(var(--h) 100% 65% / 0.85), inset 0 2px 5px hsl(0 0% 100% / 0.3);
+  }
+}
+#cards button:active {
+  transform: scale(0.95);
+}
+/* while picking a topic, clear the rest of the screen away */
+body.picking #banner,
+body.picking #hint,
+body.picking #dock {
+  opacity: 0;
+  pointer-events: none;
+}
+body.picking #dock > * {
+  pointer-events: none;
 }
 
 #badge {
@@ -253,19 +413,43 @@ button {
   }
 }
 
-/* A phone held upright: four rows of big keys instead of two rows of tiny ones. */
+/* A phone held upright: four rows of big keys instead of two rows of tiny ones,
+   and the topics as a list two wide. */
 @media (max-width: 600px) and (orientation: portrait) {
   #keys {
     --cols: 7;
     --gap: 7px;
+  }
+  #cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #cards button {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 10px;
+    padding: 8px 10px;
+    text-align: left;
+    align-items: center;
+  }
+  #cards .pic {
+    grid-row: span 2;
+    font-size: 38px;
+  }
+  #cards .name {
+    align-self: end;
+    font-size: 18px;
+  }
+  #cards .other {
+    align-self: start;
+    font-size: 14px;
   }
 }
 
 /* A phone on its side: very little height, so keep the word small and beside the buttons. */
 @media (max-height: 500px) {
   #banner {
-    max-width: calc(100vw - 380px);
-    font-size: clamp(20px, 8vh, 40px);
+    max-width: calc(100vw - 450px);
+    --size: clamp(18px, 8vh, 40px);
   }
   #tools {
     gap: 8px;

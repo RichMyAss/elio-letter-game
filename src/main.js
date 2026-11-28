@@ -36,7 +36,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 import { Board } from './board.js';
-import { HELLO, LANGS, LETTERS } from './words.js';
+import { BY_FIRST, LANGS, LETTERS, THEMES } from './words.js';
 import { chime, pop, preload, setMuted, speak, unlock } from './audio.js';
 import { makePlanet } from './planets.js';
 
@@ -109,9 +109,10 @@ function placeCamera() {
 
 function resize() {
   renderer.setSize(Math.max(1, window.innerWidth), Math.max(1, window.innerHeight), false);
-  covered.bottom = $('keys').offsetHeight;
+  covered.bottom = $('dock').offsetHeight;
   covered.top = $('banner').offsetTop + $('banner').offsetHeight;
   document.documentElement.style.setProperty('--keys-h', covered.bottom + 'px');
+  fitBanner();
   placeCamera();
 }
 window.addEventListener('resize', resize);
@@ -267,6 +268,17 @@ function dropTile(tile) {
 const banner = $('banner');
 let current = null;
 
+/** Shrink the word in the banner until it fits the space it has. */
+function fitBanner() {
+  const box = $('banner');
+  let fit = 1;
+  box.style.setProperty('--fit', fit);
+  for (let i = 0; i < 5 && box.scrollWidth > box.clientWidth; i++) {
+    fit *= (box.clientWidth / box.scrollWidth) * 0.98;
+    box.style.setProperty('--fit', fit.toFixed(3));
+  }
+}
+
 function showWord(word, tint) {
   current = word;
   banner.classList.remove('empty', 'said');
@@ -280,6 +292,30 @@ function showWord(word, tint) {
   );
   $('emoji').textContent = word.emoji;
   $('emoji').classList.remove('on');
+  fitBanner();
+
+  // The guide: the same word in English and in Dutch, side by side.
+  const guide = $('guide');
+  const was = guide.hidden;
+  guide.hidden = false;
+  guide.style.setProperty('--tint', tint);
+  $('guide-emoji').textContent = word.emoji;
+  for (const chip of guide.querySelectorAll('button')) {
+    const w = chip.dataset.lang === word.lang ? word : word.other;
+    chip.querySelector('b').textContent = w.label;
+    chip.classList.toggle('now', w === word);
+  }
+  if (was) resize(); // the guide takes up room at the bottom
+}
+
+for (const chip of $('guide').querySelectorAll('button')) {
+  chip.addEventListener('click', () => {
+    if (!current) return;
+    unlock();
+    speak(chip.dataset.lang === current.lang ? current : current.other);
+    chip.classList.add('said');
+    setTimeout(() => chip.classList.remove('said'), 350);
+  });
 }
 
 function sayWord() {
@@ -374,6 +410,7 @@ function tapTile(tile) {
   if (placed) play(placed);
 }
 
+/** Clear the board and start again with the name of the topic. */
 function newBoard() {
   for (const tile of [...tiles.values()]) dropTile(tile);
   board.cells.clear();
@@ -381,19 +418,97 @@ function newBoard() {
   board.used.clear();
   board.focus = { x: 0, y: 0 };
   timers.length = 0;
-  play(board.place(HELLO[lang], 0, 0, 'h'), true);
+  const title = theme.title[lang];
+  play(board.place(title, -Math.floor(title.text.length / 2), 0, 'h'));
 }
 
-// ---------------------------------------------------------------- language
+// ------------------------------------------------------------------ topics
 
-const remembered = (() => {
+const stored = (name) => {
   try {
-    return localStorage.getItem('lang');
+    return localStorage.getItem(name);
   } catch {
     return null;
   }
-})();
-let lang = LANGS[remembered] ? remembered : navigator.language?.toLowerCase().startsWith('nl') ? 'nl' : 'en';
+};
+const store = (name, value) => {
+  try {
+    localStorage.setItem(name, value);
+  } catch {
+    // private windows may refuse; the choice just won't be remembered
+  }
+};
+
+let theme = THEMES.find((t) => t.id === stored('theme')) || THEMES[0];
+board.theme = theme.id;
+const cards = new Map();
+
+THEMES.forEach((t, i) => {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.style.setProperty('--h', Math.round(200 + (i / THEMES.length) * 360) % 360);
+  card.innerHTML = '<span class="pic"></span><span class="name"></span><span class="other"></span>';
+  card.querySelector('.pic').textContent = t.emoji;
+  card.addEventListener('click', () => chooseTheme(t));
+  cards.set(t, card);
+  $('cards').append(card);
+});
+
+function openTopics() {
+  $('topics').classList.remove('closed');
+  document.body.classList.add('picking');
+  hovered = null;
+}
+
+function closeTopics() {
+  $('topics').classList.add('closed');
+  document.body.classList.remove('picking');
+}
+
+/** Start a fresh board on a topic. */
+function chooseTheme(next) {
+  unlock();
+  pop();
+  theme = next;
+  board.theme = next.id;
+  store('theme', next.id);
+  closeTopics();
+  showTheme();
+  newBoard();
+}
+
+/** Bring everything that names the topic or depends on it up to date. */
+function showTheme() {
+  const other = lang === 'en' ? 'nl' : 'en';
+  $('topic').textContent = theme.emoji;
+  $('topic').title = LANGS[lang].pick;
+  $('pick').textContent = LANGS[lang].pick;
+  $('pick-other').textContent = LANGS[other].pick;
+  for (const [t, card] of cards) {
+    card.querySelector('.name').textContent = t.title[lang].say;
+    card.querySelector('.other').textContent = t.title[other].say;
+    card.classList.toggle('now', t === theme);
+  }
+  // Dim the letters this topic has no word for (they still give a word from another topic).
+  for (const letter of LETTERS) {
+    keyButtons[letter].classList.toggle('off', !(BY_FIRST[lang][letter] || []).some((w) => board.onTopic(w)));
+  }
+}
+
+$('topic').addEventListener('click', () => {
+  unlock();
+  pop();
+  if ($('topics').classList.contains('closed')) openTopics();
+  else if (board.words.length) closeTopics();
+});
+// tapping beside the cards goes back to the game, once there is one
+$('topics').addEventListener('click', (e) => {
+  if (e.target === $('topics') && board.words.length) closeTopics();
+});
+
+// ---------------------------------------------------------------- language
+
+let lang = LANGS[stored('lang')] ? stored('lang') : navigator.language?.toLowerCase().startsWith('nl') ? 'nl' : 'en';
 let hintTimer = 0;
 
 /** Switch language. Words already on the board stay; new words come in the new language. */
@@ -403,18 +518,14 @@ function setLang(next, announce = false) {
   $('lang').textContent = LANGS[next].flag;
   $('lang').title = LANGS[next].name;
   $('hint').textContent = LANGS[next].hint;
-  try {
-    localStorage.setItem('lang', next);
-  } catch {
-    // private windows may refuse; the choice just won't be remembered
-  }
-  if (announce) {
+  store('lang', next);
+  showTheme();
+  if (announce && !document.body.classList.contains('picking')) {
     $('hint').classList.remove('gone');
     clearTimeout(hintTimer);
     hintTimer = setTimeout(() => $('hint').classList.add('gone'), 2600);
   }
 }
-setLang(lang);
 $('lang').addEventListener('click', () => {
   unlock();
   pop();
@@ -433,9 +544,14 @@ LETTERS.forEach((letter, i) => {
   keyButtons[letter] = b;
   $('keys').append(b);
 });
+setLang(lang);
 
 window.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (document.body.classList.contains('picking')) {
+    if (e.key === 'Escape' && board.words.length) closeTopics();
+    return;
+  }
   const letter = e.key.toUpperCase();
   if (keyButtons[letter]) pressLetter(letter);
   else if (e.key === ' ' || e.key === 'Enter') {
@@ -647,7 +763,7 @@ function advance(dt) {
 }
 
 resize();
-newBoard();
+openTopics(); // the game starts once a topic is picked
 renderer.setAnimationLoop(frame);
 
 if (import.meta.env.DEV) {
@@ -656,5 +772,5 @@ if (import.meta.env.DEV) {
     for (let t = 0; t < seconds; t += 1 / 60) advance(1 / 60);
     pipeline.render();
   };
-  window.__game = { board, tiles, pressLetter, tapTile, setLang, step, look, goal, camera };
+  window.__game = { board, tiles, pressLetter, tapTile, setLang, chooseTheme, THEMES, step, look, goal, camera };
 }

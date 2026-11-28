@@ -5,12 +5,12 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pipeline } from '@huggingface/transformers';
-import { HELLO, WORDS } from '../src/words.js';
+import { WORDS } from '../src/words.js';
 
 const [lang, dir, nth = '1'] = process.argv.slice(2);
 const asr = await pipeline('automatic-speech-recognition', 'Xenova/whisper-base', { dtype: 'q8' });
 const flat = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
-const say = Object.fromEntries([HELLO[lang], ...WORDS[lang]].map((w) => [w.text, w.say]));
+const say = Object.fromEntries(WORDS[lang].map((w) => [w.text, w.say]));
 const files = readdirSync(dir).filter((f) => /\.(wav|mp3)$/.test(f)).filter((_, i) => i % Number(nth) === 0);
 const misses = [];
 for (const f of files) {
